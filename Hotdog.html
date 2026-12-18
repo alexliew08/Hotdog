@@ -1,0 +1,496 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>Hotdog – The Slap Card Game</title>
+<meta name="claude:search" content="Hotdog is a fast slap card game for four players. Play against three computer players at four speeds, try a no-penalty practice mode, or share one screen with four people. Lay cards in turn and slap the pile when a hotdog or a sausage-and-bread pair appears, but beware of fake hotdogs. Bright colourful cards with emoji dogs and big SLAP buttons. Similar to Slap Jack, Egyptian Ratscrew or War.">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;font-family:"Trebuchet MS","Segoe UI",system-ui,sans-serif;color:#2b1b4d;background:#6a3fc2}
+body{background:radial-gradient(circle at 20% 10%,#9b6bff 0,#6a3fc2 45%,#3d1f8a 100%);overflow:hidden}
+button{font-family:inherit;cursor:pointer;border:0}
+.hidden{display:none!important}
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+/* MENU */
+#menu{justify-content:flex-start;gap:10px;padding:14px 16px 12px;text-align:center;color:#fff;overflow-y:auto}
+#menu>*{flex-shrink:0}
+.hero{display:flex;align-items:center;justify-content:center;gap:6px;margin-top:auto}
+.hero svg{width:clamp(70px,20vw,104px);height:auto;filter:drop-shadow(0 4px 0 rgba(0,0,0,.25));animation:bob 2s ease-in-out infinite}
+.hero span{font-size:clamp(54px,15vw,90px);animation:bob 2s ease-in-out .3s infinite}
+@keyframes bob{50%{transform:translateY(-8px) rotate(-4deg)}}
+#menu h1{margin:0;font-size:clamp(42px,11vw,76px);letter-spacing:2px;text-shadow:0 4px 0 #ff8f00,0 8px 0 rgba(0,0,0,.25);line-height:1}
+#menu .tag{margin:0;font-size:clamp(13px,3.4vw,18px);opacity:.95;max-width:420px}
+.field{display:flex;flex-direction:column;gap:6px;align-items:center;width:100%}
+.field>label,.field>.fl{font-weight:700;font-size:14px}
+.nameIn{width:230px;max-width:90%;padding:10px 12px;border-radius:14px;border:3px solid #ffd54f;font-size:17px;text-align:center;font-family:inherit}
+#partyNames{display:grid;grid-template-columns:1fr 1fr;gap:6px;max-width:340px;width:100%}
+#partyNames .nameIn{width:100%;font-size:15px;padding:8px}
+.seg{display:flex;gap:6px;flex-wrap:wrap;justify-content:center}
+.seg button{padding:9px 13px;border-radius:12px;background:rgba(255,255,255,.18);color:#fff;font-weight:700;font-size:14px;border:2px solid transparent}
+.seg button small{display:block;font-weight:600;font-size:11px;opacity:.85}
+#modes{flex-wrap:nowrap;width:100%;max-width:400px}
+#modes button{flex:1;padding:8px 4px;font-size:13px;min-width:0}
+#levels{flex-wrap:nowrap}
+#levels button{padding:9px 9px;font-size:13px}
+.seg button.on{background:#ffd54f;color:#3d1f8a;border-color:#fff}
+.opt{display:flex;gap:8px;align-items:center;font-size:13px;max-width:360px;text-align:left;background:rgba(255,255,255,.12);padding:6px 10px;border-radius:12px}
+.opt input{width:20px;height:20px;flex-shrink:0}
+.big-btn{padding:13px 34px;border-radius:18px;font-size:22px;font-weight:800;background:#ff8f00;color:#fff;box-shadow:0 6px 0 #b35f00;transition:transform .08s}
+.big-btn:active{transform:translateY(4px);box-shadow:0 2px 0 #b35f00}
+.link-btn{background:none;color:#ffe082;text-decoration:underline;font-size:15px;font-weight:700}
+.credit{font-size:12px;opacity:.8;margin-bottom:auto}
+
+/* GAME */
+#game{padding:8px 8px 10px;gap:6px;justify-content:space-between}
+.topbar{width:100%;max-width:760px;display:flex;align-items:center;justify-content:space-between;color:#fff}
+.topbar b{font-size:20px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+.topbar .tag2{font-size:12px;background:#00bfa5;border-radius:10px;padding:2px 8px;margin-left:6px;vertical-align:middle}
+.topbar .tb{display:flex;gap:6px}
+.topbar button{background:rgba(255,255,255,.2);color:#fff;border-radius:10px;padding:6px 10px;font-size:15px;font-weight:700}
+.table{flex:1;width:100%;max-width:760px;min-height:0;display:grid;gap:4px;
+ grid-template-columns:1fr 1.7fr 1fr;grid-template-rows:auto 1fr auto;
+ grid-template-areas:". top ." "left center right" ". bottom .";
+ background:radial-gradient(ellipse at center,#2e9b57 0,#1f7a43 60%,#175f35 100%);border:6px solid #8d5a2b;border-radius:28px;padding:8px;box-shadow:inset 0 0 40px rgba(0,0,0,.3),0 8px 24px rgba(0,0,0,.35)}
+.seat{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#fff;border-radius:16px;padding:4px;transition:background .2s,transform .2s;align-self:center;justify-self:center;min-width:0;max-width:100%}
+#seat2{grid-area:top}#seat1{grid-area:left}#seat3{grid-area:right}#seat0{grid-area:bottom}
+.seat .av{font-size:26px;line-height:1}
+.seat .nm{font-weight:800;font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-shadow:0 1px 0 rgba(0,0,0,.4)}
+.seat .lbl2{font-size:11px;opacity:.85}
+.seat.turn{background:rgba(255,235,59,.3);box-shadow:0 0 0 3px #ffeb3b,0 0 18px #ffeb3b;animation:glow 1s infinite alternate}
+@keyframes glow{to{box-shadow:0 0 0 3px #fff59d,0 0 28px #ffeb3b}}
+.seat.slapping{transform:scale(1.15);background:rgba(255,82,82,.45)}
+.back{width:46px;height:64px;border-radius:8px;border:3px solid #fff;display:flex;align-items:center;justify-content:center;
+ background:repeating-linear-gradient(45deg,#8e24aa 0 6px,#ab47bc 6px 12px);box-shadow:0 3px 0 rgba(0,0,0,.3),3px 5px 0 -1px #6a1b9a}
+.back b{background:#fff;color:#6a1b9a;border-radius:10px;padding:0 6px;font-size:16px}
+.back.low b{background:#ff5252;color:#fff}
+.seat.you .back{width:54px;height:74px}
+.sb{display:flex;gap:4px;margin-top:2px}
+#seat1 .sb,#seat3 .sb{flex-direction:column}
+.sb button{border-radius:10px;color:#fff;font-weight:900;font-size:13px;padding:7px 9px;line-height:1.05;touch-action:manipulation;min-width:54px}
+.sb button small{display:block;font-size:10px;opacity:.85;font-weight:700}
+.sb .sp{background:#1e88e5;box-shadow:0 3px 0 #0d47a1}
+.sb .ss{background:#e53935;box-shadow:0 3px 0 #8e0000}
+.sb button:disabled{background:#78909c;box-shadow:0 3px 0 #455a64;opacity:.55}
+.sb button:active:not(:disabled){transform:translateY(2px)}
+.party .seat .back,.party .seat.you .back{width:36px;height:48px}
+.party .seat .lbl2{display:none}
+
+.center{grid-area:center;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;position:relative;min-height:0;min-width:0}
+#pileCards{display:flex;align-items:center;justify-content:center;gap:8px;min-height:clamp(96px,20vh,150px)}
+.pc.under{transform:rotate(-4deg) scale(.92);opacity:.92}
+.pc.top{transform:rotate(3deg)}
+.pc.pop{animation:pop .22s ease-out}
+@keyframes pop{from{transform:scale(1.5) translateY(-40px);opacity:.2}}
+.pc.hl .card{box-shadow:0 0 0 4px #ffeb3b,0 0 22px #ffeb3b}
+.empty{color:#c8f7d9;font-weight:700;border:3px dashed #c8f7d9;border-radius:12px;padding:16px 10px;font-size:14px}
+#pileCount{color:#fff;font-weight:800;font-size:14px;background:rgba(0,0,0,.28);padding:3px 12px;border-radius:12px}
+.center.shake{animation:shake .35s}
+@keyframes shake{25%{transform:translateX(-6px) rotate(-1deg)}75%{transform:translateX(6px) rotate(1deg)}}
+
+/* CARDS */
+.card{--cw:clamp(62px,15vh,104px);width:var(--cw);height:calc(var(--cw)*1.4);border-radius:calc(var(--cw)*.12);border:3px solid #fff;color:#fff;
+ display:flex;flex-direction:column;align-items:center;justify-content:space-between;padding:4px 2px 5px;position:relative;box-shadow:0 4px 8px rgba(0,0,0,.4);user-select:none;overflow:hidden}
+#pileCards .card{--cw:clamp(50px,min(13vh,17vw),96px)}
+.card .corner{position:absolute;top:2px;left:4px;font-size:calc(var(--cw)*.2);line-height:1}
+.card .corner svg{width:calc(var(--cw)*.3);height:auto;display:block}
+.card .big{font-size:calc(var(--cw)*.5);line-height:1;margin-top:calc(var(--cw)*.2);filter:drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.card .big svg{width:calc(var(--cw)*.82);height:auto;display:block}
+.card .lbl{font-weight:900;font-size:calc(var(--cw)*.14);letter-spacing:.3px;text-shadow:0 1px 0 rgba(0,0,0,.35);text-align:center;line-height:1.05;max-width:100%}
+.t-hotdog,.t-fake{background:linear-gradient(160deg,#ffb300,#ff6f00)}
+.t-fake .big{filter:hue-rotate(75deg) saturate(.9) drop-shadow(0 2px 0 rgba(0,0,0,.25))}
+.t-fake .mark{position:absolute;top:1px;right:4px;font-size:calc(var(--cw)*.22);color:#1b5e20;font-weight:900;line-height:1}
+.t-bread{background:linear-gradient(160deg,#d7a86e,#a9743a)}
+.t-sausage{background:linear-gradient(160deg,#ef5350,#b71c1c)}
+
+/* CONTROLS */
+#banner{width:100%;max-width:760px;min-height:52px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:800;font-size:clamp(14px,3.8vw,19px);color:#fff;background:rgba(0,0,0,.3);border-radius:14px;padding:6px 10px;line-height:1.2}
+#banner.alert{background:#ff1744;animation:flash .4s infinite alternate;font-size:clamp(18px,5vw,26px)}
+#banner.bad{background:#c62828}
+#banner.good{background:#2e7d32}
+#banner.info{background:#1565c0}
+@keyframes flash{to{background:#ff8a80;color:#b71c1c}}
+.controls{width:100%;max-width:760px;display:flex;gap:10px}
+.controls button{flex:1;border-radius:20px;color:#fff;font-weight:900;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.1;touch-action:manipulation}
+.controls small{font-size:12px;font-weight:700;opacity:.85}
+#playBtn{background:#1e88e5;box-shadow:0 6px 0 #0d47a1;font-size:20px;padding:12px 6px}
+#playBtn:disabled{background:#78909c;box-shadow:0 6px 0 #455a64;opacity:.7;cursor:default}
+#slapBtn{background:#e53935;box-shadow:0 6px 0 #8e0000;font-size:30px;padding:14px 6px;flex:1.5}
+.controls button:active:not(:disabled){transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.5)}
+#game.party .controls{display:none}
+
+/* MODAL */
+#modal{position:absolute;inset:0;background:rgba(20,8,50,.78);display:flex;align-items:center;justify-content:center;padding:14px;z-index:10}
+.panel{background:#fff8e1;border-radius:24px;max-width:480px;width:100%;max-height:92vh;overflow:auto;padding:18px 22px;box-shadow:0 12px 40px rgba(0,0,0,.5);border:5px solid #ffd54f}
+.panel h2{margin:0 0 8px;font-size:25px;text-align:center}
+.panel p,.panel li{font-size:15px;line-height:1.4}
+.panel ul{padding-left:20px;margin:6px 0}
+.panel .row{display:flex;gap:10px;justify-content:center;flex-wrap:wrap;margin-top:12px;align-items:center}
+.rank{display:grid;gap:5px;margin:10px 0}
+.rank div{background:#fff;border-radius:12px;padding:6px 12px;font-weight:700;display:flex;justify-content:space-between;font-size:16px}
+.rank .out{background:#ffcdd2}
+.rank .me{outline:3px solid #7e57c2}
+.cmp{display:flex;gap:6px;justify-content:center;align-items:flex-start;flex-wrap:wrap;margin:8px 0}
+.cmp{flex-wrap:nowrap}
+.cmp figure{margin:0;text-align:center;font-size:11px;font-weight:700;width:76px}
+.cmp .card{--cw:58px;margin:0 auto 3px}
+@media (max-height:640px){.seat .av{font-size:20px}.back{width:38px;height:52px}.seat.you .back{width:44px;height:60px}}
+</style>
+</head>
+<body>
+
+<section id="menu" class="screen">
+  <div class="hero">
+    <svg viewBox="0 0 120 120" aria-hidden="true"><g fill="#fff" stroke="#6a1b9a" stroke-width="4" stroke-linejoin="round"><path d="M22 50 L14 14 Q36 16 48 36 Z"/><path d="M98 50 L106 14 Q84 16 72 36 Z"/><circle cx="60" cy="68" r="42"/></g><circle cx="44" cy="62" r="6" fill="#6a1b9a"/><circle cx="76" cy="62" r="6" fill="#6a1b9a"/><circle cx="46" cy="60" r="2" fill="#fff"/><circle cx="78" cy="60" r="2" fill="#fff"/><ellipse cx="60" cy="76" rx="6" ry="4.5" fill="#6a1b9a"/><path d="M60 80v5M60 85q-8 7-14 0M60 85q8 7 14 0" fill="none" stroke="#6a1b9a" stroke-width="3" stroke-linecap="round"/><path d="M53 89q7 9 14 0v8q-7 7-14 0z" fill="#ff80ab" stroke="#6a1b9a" stroke-width="3"/></svg>
+    <span>🌭</span>
+  </div>
+  <h1>HOTDOG</h1>
+  <p class="tag">A wildly exciting twist on Slap Jack and War. Easy to learn, easy to play, but hard to stop!</p>
+
+  <div class="field"><span class="fl">How do you want to play?</span>
+    <div class="seg" id="modes">
+      <button data-m="solo" class="on">🤖 vs Computers<small>you + 3 players</small></button>
+      <button data-m="practice">🎓 Practice<small>no penalties</small></button>
+      <button data-m="party">👨‍👩‍👧‍👦 4 People<small>1 screen</small></button>
+    </div></div>
+
+  <div class="field" id="soloName"><label for="nameIn">Your name</label><input class="nameIn" id="nameIn" maxlength="12" placeholder="Type your name" autocomplete="off"></div>
+  <div class="field hidden" id="partyNamesWrap"><span class="fl">Player names</span>
+    <div id="partyNames"><input class="nameIn" id="pn0" maxlength="12" placeholder="Player 1" autocomplete="off"><input class="nameIn" id="pn1" maxlength="12" placeholder="Player 2" autocomplete="off"><input class="nameIn" id="pn2" maxlength="12" placeholder="Player 3" autocomplete="off"><input class="nameIn" id="pn3" maxlength="12" placeholder="Player 4" autocomplete="off"></div></div>
+
+  <div class="field" id="levelField"><span class="fl">Computer speed</span>
+    <div class="seg" id="levels"><button data-l="kids">Kids 🐣</button><button data-l="easy" class="on">Easy 🐢</button><button data-l="normal">Normal 🐕</button><button data-l="hard">Hard ⚡</button></div></div>
+
+  <label class="opt" id="ddOpt"><input type="checkbox" id="ddBox"><span><b>Bonus rule: Double Dog 🐕🐕</b> – two of the same dog in a row is also a slap. (New rule, not on the original sheet.)</span></label>
+
+  <button class="big-btn" id="startBtn">START GAME</button>
+  <button class="link-btn" id="helpMenu">How to play</button>
+  <div class="credit">Original rules by the Hotdog game designers · Proofread: Hailey</div>
+</section>
+
+<section id="game" class="screen hidden">
+  <div class="topbar"><div><b>🌭 HOTDOG</b><span class="tag2 hidden" id="modeTag">PRACTICE</span></div>
+    <div class="tb"><button id="soundBtn">🔊</button><button id="helpBtn">? Rules</button><button id="quitBtn">✕ Quit</button></div></div>
+  <div class="table" id="table">
+    <div class="seat" id="seat2"></div>
+    <div class="seat" id="seat1"></div>
+    <div class="center" id="center"><div id="pileCards"></div><div id="pileCount"></div></div>
+    <div class="seat" id="seat3"></div>
+    <div class="seat you" id="seat0"></div>
+  </div>
+  <div id="banner">Get ready…</div>
+  <div class="controls">
+    <button id="playBtn" disabled>PLAY CARD<small>Enter</small></button>
+    <button id="slapBtn">SLAP!<small>Space</small></button>
+  </div>
+</section>
+
+<div id="modal" class="hidden"><div class="panel" id="panel"></div></div>
+
+<script>
+(()=>{
+"use strict";
+const SPEED=Number(new URLSearchParams(location.search).get("speed"))||1; // >1 only used by automated tests
+const $=s=>document.querySelector(s);
+const rand=(a,b)=>a+Math.random()*(b-a);
+function shuffle(a){a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]];}return a;}
+
+const DOGS=[
+ {id:"collie",name:"Border Collie",emoji:"🐕‍🦺",bg:"linear-gradient(160deg,#546e7a,#263238)"},
+ {id:"golden",name:"Golden Retriever",emoji:"🦮",bg:"linear-gradient(160deg,#fbc02d,#f57f17)"},
+ {id:"poodle",name:"Poodle",emoji:"🐩",bg:"linear-gradient(160deg,#f48fb1,#c2185b)"},
+ {id:"pom",name:"Pomeranian",emoji:"🐕",bg:"linear-gradient(160deg,#ff8a65,#d84315)"},
+ {id:"pug",name:"Pug",emoji:"🐶",bg:"linear-gradient(160deg,#a1887f,#4e342e)"},
+ {id:"chi",name:"Chihuahua",emoji:"🐾",bg:"linear-gradient(160deg,#4fc3f7,#0277bd)"}
+];
+const LEVELS={kids:{min:1500,max:3200,bait:.4},easy:{min:1000,max:2200,bait:.35},normal:{min:600,max:1500,bait:.25},hard:{min:380,max:1000,bait:.12}};
+const AVATARS=["🧑","🐱","🐰","🦊"];
+const AI_NAMES=["Mia","Leo","Zoe","Max","Ava","Sam","Kai","Lily"];
+const PARTY_KEYS=[{slap:"Z",play:"X"},{slap:"A",play:"S"},{slap:"P",play:"O"},{slap:"L",play:"K"}];
+const SAUSAGE_SVG='<svg viewBox="0 0 100 60"><rect x="6" y="12" width="88" height="36" rx="18" fill="#7b1e12"/><rect x="10" y="15" width="80" height="30" rx="15" fill="#c0392b"/><rect x="18" y="19" width="62" height="7" rx="3.5" fill="#ef9a9a" opacity=".7"/><path d="M32 17v26M50 17v26M68 17v26" stroke="#7b1e12" stroke-width="3" stroke-linecap="round" opacity=".45"/></svg>';
+
+function buildDeck(){
+  const d=[];let id=0;
+  const add=(type,n,extra)=>{for(let i=0;i<n;i++)d.push(Object.assign({id:id++,type},extra||{}));};
+  add("hotdog",5);add("bread",5);add("sausage",5);add("fake",5);
+  DOGS.forEach(dg=>add("dog",10,{dog:dg}));
+  return d; // 15 + 5 + 60 = 80
+}
+function cardHTML(c){
+  switch(c.type){
+    case "hotdog":return '<div class="card t-hotdog"><span class="corner">🌭</span><span class="big">🌭</span><span class="lbl">HOTDOG</span></div>';
+    case "fake":return '<div class="card t-fake"><span class="mark">✖</span><span class="big">🌭</span><span class="lbl">HOTDOG</span></div>';
+    case "bread":return '<div class="card t-bread"><span class="corner">🍞</span><span class="big">🍞</span><span class="lbl">BREAD</span></div>';
+    case "sausage":return '<div class="card t-sausage"><span class="corner">'+SAUSAGE_SVG+'</span><span class="big">'+SAUSAGE_SVG+'</span><span class="lbl">SAUSAGE</span></div>';
+    default:return '<div class="card" style="background:'+c.dog.bg+'"><span class="corner">'+c.dog.emoji+'</span><span class="big">'+c.dog.emoji+'</span><span class="lbl">'+c.dog.name.toUpperCase()+'</span></div>';
+  }
+}
+
+/* ---------- audio ---------- */
+let AC=null,soundOn=true;
+function getAC(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==="suspended")AC.resume();}catch(e){}return AC;}
+function beep(f,d,type,vol,delay){
+  if(!soundOn)return;
+  try{const a=getAC();if(!a)return;
+    const t=a.currentTime+(delay||0),o=a.createOscillator(),g=a.createGain();
+    o.type=type||"sine";o.frequency.value=f;g.gain.setValueAtTime(vol||.08,t);g.gain.exponentialRampToValueAtTime(.001,t+d);
+    o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d);}catch(e){}
+}
+const sfx={
+  play:()=>beep(420,.08,"triangle",.08),
+  alert:()=>{beep(880,.12,"square",.05);beep(1180,.14,"square",.05,.1);},
+  win:()=>[523,659,784,1046].forEach((f,i)=>beep(f,.16,"triangle",.08,i*.1)),
+  bad:()=>beep(190,.28,"sawtooth",.06),
+  slap:()=>beep(140,.1,"square",.09)
+};
+window.addEventListener("pointerdown",getAC,{once:true}); // iPhones keep sound off until a tap
+
+/* ---------- state ---------- */
+const cfg={mode:"solo",level:"easy"};
+let S=null,timers=[];
+function later(fn,ms){const t=setTimeout(()=>{timers=timers.filter(x=>x!==t);fn();},ms/SPEED);timers.push(t);return t;}
+function clearTimers(){timers.forEach(clearTimeout);timers=[];}
+function cleanName(v,def){return (v||"").replace(/[^\p{L} ]/gu,"").trim().slice(0,12)||def;}
+
+function newGame(){
+  clearTimers();
+  const party=cfg.mode==="party",practice=cfg.mode==="practice";
+  let names;
+  if(party){names=[0,1,2,3].map(i=>cleanName($("#pn"+i).value,"Player "+(i+1)));}
+  else{const me=cleanName($("#nameIn").value,"You");
+    names=[me].concat(shuffle(AI_NAMES.filter(n=>n.toLowerCase()!==me.toLowerCase())).slice(0,3));}
+  const lv=practice?{min:1500,max:3200,bait:0}:LEVELS[cfg.level];
+  S={names,humans:party?[true,true,true,true]:[true,false,false,false],party,practice,double:$("#ddBox").checked,
+     hands:[[],[],[],[]],pile:[],lastTwo:[],cur:0,phase:"idle",over:false,windowKind:null,windowId:0,
+     graceUntil:0,lastSlap:[0,0,0,0],level:lv,shownId:-2};
+  shuffle(buildDeck()).forEach((c,i)=>S.hands[i%4].push(c)); // 80 cards -> 20 each
+  $("#menu").classList.add("hidden");$("#game").classList.remove("hidden");closeModal();
+  $("#game").classList.toggle("party",party);
+  $("#modeTag").classList.toggle("hidden",!practice);
+  say(practice?"Practice round – no cards are lost! I'll tell you what to slap.":"Cards dealt! 20 each.",practice?"info":"");
+  render();
+  later(startTurn,900);
+}
+
+function say(t,cls){const b=$("#banner");b.textContent=t;b.className=cls||"";}
+function pname(p){return (p===0&&!S.party&&S.names[0].toLowerCase()!=="you")?S.names[0]+" (you)":S.names[p];}
+
+function render(){
+  if(!S)return;
+  const active=!S.over&&(S.phase==="await-play"||S.phase==="ai-turn");
+  for(let p=0;p<4;p++){
+    const n=S.hands[p].length,el=$("#seat"+p);
+    el.className="seat"+(p===0?" you":"")+((S.cur===p&&active)?" turn":"");
+    let btns="";
+    if(S.party){const k=PARTY_KEYS[p],can=S.phase==="await-play"&&S.cur===p&&!S.over;
+      btns='<div class="sb"><button class="sp" data-p="'+p+'" data-a="play"'+(can?"":" disabled")+'>PLAY<small>'+k.play+'</small></button><button class="ss" data-p="'+p+'" data-a="slap">SLAP<small>'+k.slap+'</small></button></div>';}
+    el.innerHTML='<div class="av">'+AVATARS[p]+'</div><div class="nm">'+pname(p)+'</div><div class="back'+(n<=3?" low":"")+'"><b>'+n+'</b></div><div class="lbl2">cards</div>'+btns;
+  }
+  const show=S.lastTwo.length?S.lastTwo:S.pile.slice(-1);
+  const topId=show.length?show[show.length-1].id:-1,isNew=topId!==S.shownId&&show.length>0;S.shownId=topId;
+  const hl=S.phase==="window"&&(S.windowKind==="bun"||S.windowKind==="double");
+  $("#pileCards").innerHTML=show.length?show.map((c,i)=>{const t=i===show.length-1;
+    return '<div class="pc '+(t?"top":"under")+((t&&isNew)?" pop":"")+((S.phase==="window"&&(t||hl))?" hl":"")+'">'+cardHTML(c)+'</div>';}).join(""):'<div class="empty">Pile is empty</div>';
+  $("#pileCount").textContent="Pile: "+S.pile.length+" card"+(S.pile.length===1?"":"s");
+  $("#playBtn").disabled=!(S.phase==="await-play"&&S.cur===0&&!S.over);
+}
+function flash(p){const el=$("#seat"+p);if(el){el.classList.add("slapping");later(()=>el.classList.remove("slapping"),600);}
+  const c=$("#center");c.classList.remove("shake");void c.offsetWidth;c.classList.add("shake");}
+
+function slapKind(){
+  const L=S.lastTwo,top=L[L.length-1];
+  if(!top)return null;
+  if(top.type==="hotdog")return "hotdog";
+  if(L.length>=2){const prev=L[L.length-2],a=top.type,b=prev.type;
+    if((a==="sausage"&&b==="bread")||(a==="bread"&&b==="sausage"))return "bun";
+    if(S.double&&a==="dog"&&b==="dog"&&top.dog.id===prev.dog.id)return "double";}
+  return null;
+}
+
+/* ---------- turn flow ---------- */
+function startTurn(){
+  if(S.over)return;
+  const p=S.cur;
+  if(S.humans[p]){
+    S.phase="await-play";
+    say(S.party?S.names[p]+"'s turn – press "+PARTY_KEYS[p].play+" or tap PLAY":"Your turn – lay a card!","good");render();
+  }else{
+    S.phase="ai-turn";say(S.names[p]+" is thinking…","");render();
+    later(()=>playCard(p),rand(650,1050));
+  }
+}
+function nextPlayer(p){return (p+1)%4;}
+
+function tip(c){
+  switch(c.type){
+    case "fake":return "⚠ That's a FAKE hotdog (green tint + ✖). Don't slap it!";
+    case "bread":return "Bread. If a sausage comes next to it, SLAP!";
+    case "sausage":return "Sausage. If bread comes next to it, SLAP!";
+    default:return "A "+c.dog.name+". Nothing to slap – wait for a hotdog!";
+  }
+}
+function playCard(p){
+  if(S.over||S.cur!==p||(S.phase!=="await-play"&&S.phase!=="ai-turn"))return;
+  const c=S.hands[p].pop();
+  S.pile.push(c);S.lastTwo.push(c);if(S.lastTwo.length>2)S.lastTwo.shift();
+  sfx.play();
+  S.phase="resolving";
+  const kind=slapKind();
+  render();
+  if(kind){openWindow(kind);return;}
+  say(S.practice?pname(p)+" played. "+tip(c):pname(p)+" played "+cardName(c),S.practice?"info":"");
+  if(c.type==="fake")scheduleBait(c);
+  if(checkOver())return;
+  S.cur=nextPlayer(p);
+  later(startTurn,S.practice?1400:650);
+}
+function cardName(c){return {hotdog:"a HOTDOG",fake:"a hotdog… (is it?)",bread:"BREAD",sausage:"a SAUSAGE"}[c.type]||("a "+c.dog.name);}
+
+function openWindow(kind){
+  S.phase="window";S.windowKind=kind;const id=++S.windowId;
+  say(kind==="hotdog"?"🌭 HOTDOG! SLAP IT!":kind==="bun"?"🥖🌭 SAUSAGE BUN! SLAP IT!":"🐕🐕 DOUBLE DOG! SLAP IT!","alert");
+  sfx.alert();render();
+  const L=S.level;
+  for(let p=0;p<4;p++)if(!S.humans[p])later(()=>{if(S.phase==="window"&&S.windowId===id)winPile(p);},rand(L.min,L.max));
+}
+function winPile(p){
+  if(S.phase!=="window")return;
+  const got=S.pile.length;
+  S.hands[p]=shuffle(S.pile).concat(S.hands[p]); // won cards go under the winner's hand
+  S.pile=[];S.lastTwo=[];S.phase="resolving";S.windowKind=null;
+  S.graceUntil=Date.now()+450/SPEED;
+  sfx.slap();
+  say(pname(p)+" slapped first and takes "+got+" card"+(got===1?"":"s")+"!",S.humans[p]?"good":"");
+  if(S.humans[p])sfx.win();
+  S.cur=p;render();flash(p);
+  if(checkOver())return;
+  later(startTurn,S.practice?2000:1500);
+}
+function penalty(p,why){
+  if(S.over||S.practice||S.hands[p].length===0)return;
+  const c=S.hands[p].pop();
+  S.pile.unshift(c); // bottom of the pile, face up
+  sfx.bad();
+  say(pname(p)+": "+why+" → 1 card goes to the bottom of the pile!","bad");
+  render();flash(p);checkOver();
+}
+function scheduleBait(card){
+  if(!S.level.bait)return;
+  for(let p=0;p<4;p++)if(!S.humans[p]&&Math.random()<S.level.bait)
+    later(()=>{if(!S.over&&S.phase!=="window"&&S.pile[S.pile.length-1]===card)penalty(p,"slapped a FAKE hotdog");},rand(450,1100));
+}
+function checkOver(){
+  const loser=S.hands.findIndex(h=>h.length===0);
+  if(loser<0)return false;
+  endGame(loser);return true;
+}
+
+/* ---------- player input ---------- */
+function humanPlay(p){
+  if(!S||S.over||!S.humans[p]||S.cur!==p||S.phase!=="await-play")return;
+  playCard(p);
+}
+function humanSlap(p){
+  if(!S||S.over||!S.humans[p]||!$("#modal").classList.contains("hidden"))return;
+  const now=Date.now();
+  if(now-S.lastSlap[p]<350/SPEED)return;     // ignore double-taps
+  S.lastSlap[p]=now;
+  if(now<S.graceUntil)return;                // photo-finish grace after a pile was won
+  if(S.phase==="window"){winPile(p);return;}
+  const top=S.pile[S.pile.length-1],fake=top&&top.type==="fake";
+  if(S.practice){
+    sfx.bad();flash(p);
+    say(fake?"😄 That one is a FAKE hotdog! In a real game you'd lose a card.":"Not yet! Wait for a 🌭 hotdog or a sausage + bread.","info");
+    return;
+  }
+  penalty(p,fake?"that was a FAKE hotdog":"nothing to slap");
+}
+
+/* ---------- end ---------- */
+function endGame(loser){
+  S.over=true;S.phase="over";clearTimers();render();
+  const me=!S.party&&loser===0;
+  say(pname(loser)+" ran out of cards!",me?"bad":"good");
+  me?sfx.bad():sfx.win();
+  const order=[0,1,2,3].sort((a,b)=>S.hands[b].length-S.hands[a].length||a-b);
+  const medals=["🥇","🥈","🥉","💀"];
+  const rows=order.map((p,i)=>'<div class="'+(p===loser?"out":"")+((!S.party&&p===0)?" me":"")+'"><span>'+medals[i]+" "+AVATARS[p]+" "+pname(p)+'</span><span>'+S.hands[p].length+" cards</span></div>").join("");
+  const myRank=order.indexOf(0)+1;
+  let title,sub;
+  if(S.party){title="🎉 Round over!";sub="<b>"+S.names[loser]+"</b> ran out of cards, so everyone else wins. Most cards: <b>"+S.names[order[0]]+"</b>!";}
+  else if(S.practice){title="🎓 Practice finished!";sub=me?"You ran out of cards – in a real game that means you lose. Ready to try it for real?":"Nice work! Ready to try a real game?";}
+  else if(me){title="😵 You lose this round!";sub="You ran out of cards. Don't lose all your cards!";}
+  else{title="🎉 You win!";sub="<b>"+S.names[loser]+"</b> ran out of cards. You finished <b>#"+myRank+"</b> with "+S.hands[0].length+" cards.";}
+  openModal('<h2>'+title+'</h2><p style="text-align:center;margin:4px 0">'+sub+'</p><div class="rank">'+rows+'</div><div class="row"><button class="big-btn" id="againBtn">PLAY AGAIN</button>'+(S.practice?'<button class="big-btn" id="realBtn" style="background:#1e88e5;box-shadow:0 6px 0 #0d47a1">REAL GAME</button>':'')+'<button class="link-btn" id="menuBtn" style="color:#6a3fc2">Menu</button></div>');
+  $("#againBtn").onclick=newGame;$("#menuBtn").onclick=toMenu;
+  const rb=$("#realBtn");if(rb)rb.onclick=()=>{setMode("solo");newGame();};
+}
+function toMenu(){clearTimers();S=null;closeModal();$("#game").classList.add("hidden");$("#menu").classList.remove("hidden");}
+
+/* ---------- modal / help ---------- */
+function openModal(html){$("#panel").innerHTML=html;$("#modal").classList.remove("hidden");}
+function closeModal(){$("#modal").classList.add("hidden");}
+function showHelp(){
+  const dd=S?S.double:$("#ddBox").checked;
+  const wasOver=S&&S.over;
+  openModal('<h2>🌭 How to play</h2><ul>'+
+   '<li>4 players. All 80 cards are dealt out, 20 each.</li>'+
+   '<li>Take turns laying <b>one card</b> face up on the pile.</li>'+
+   '<li><b>SLAP</b> when someone lays a <b>🌭 HOTDOG</b>, or when a <b>sausage and a bread</b> are played back to back (either order). First slap takes the whole pile!</li>'+
+   (dd?'<li><b>Bonus:</b> two of the <b>same dog</b> in a row is a slap too.</li>':'')+
+   '<li>The winner of the pile plays next.</li>'+
+   '<li><b>Fake hotdogs</b> look like a hotdog but are not. Slap one and you put 1 card at the bottom of the pile (face up).</li>'+
+   '<li>Slapping when there is nothing to slap? Same penalty.</li>'+
+   '<li><b>You lose</b> when you run out of cards. <b>You win</b> by not losing all your cards!</li>'+
+   '<li>Rules: 1. No cheating. 2. No stealing extra cards.</li></ul>'+
+   '<div class="cmp"><figure>'+cardHTML({type:"hotdog"})+'REAL hotdog<br>SLAP!</figure><figure>'+cardHTML({type:"fake"})+'FAKE: green + ✖<br>Don\'t slap!</figure><figure>'+cardHTML({type:"sausage"})+'Sausage</figure><figure>'+cardHTML({type:"bread"})+'Bread</figure></div>'+
+   '<p style="text-align:center;margin:0;font-size:13px">Sausage + Bread next to each other = SAUSAGE BUN!</p>'+
+   '<div class="row"><button class="big-btn" id="closeHelp" style="font-size:18px;padding:10px 26px">GOT IT</button></div>');
+  $("#closeHelp").onclick=()=>{closeModal();if(wasOver)endGameAgain();};
+}
+function endGameAgain(){ // reopen the result screen after reading the rules
+  if(S&&S.over){const l=S.hands.findIndex(h=>h.length===0);endGame(l);}
+}
+
+/* ---------- menu wiring ---------- */
+function setMode(m){
+  cfg.mode=m;
+  document.querySelectorAll("#modes button").forEach(x=>x.classList.toggle("on",x.dataset.m===m));
+  $("#soloName").classList.toggle("hidden",m==="party");
+  $("#partyNamesWrap").classList.toggle("hidden",m!=="party");
+  $("#levelField").classList.toggle("hidden",m!=="solo");
+  $("#ddOpt").classList.toggle("hidden",false);
+  $("#startBtn").textContent=m==="practice"?"START PRACTICE":"START GAME";
+}
+$("#modes").addEventListener("click",e=>{const b=e.target.closest("button");if(b)setMode(b.dataset.m);});
+$("#levels").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;cfg.level=b.dataset.l;
+  document.querySelectorAll("#levels button").forEach(x=>x.classList.toggle("on",x===b));});
+$("#startBtn").onclick=newGame;
+$("#helpMenu").onclick=showHelp;$("#helpBtn").onclick=showHelp;
+$("#quitBtn").onclick=toMenu;
+$("#soundBtn").onclick=()=>{soundOn=!soundOn;$("#soundBtn").textContent=soundOn?"🔊":"🔇";};
+$("#playBtn").addEventListener("pointerdown",e=>{e.preventDefault();humanPlay(0);});
+$("#slapBtn").addEventListener("pointerdown",e=>{e.preventDefault();humanSlap(0);});
+$("#table").addEventListener("pointerdown",e=>{
+  const b=e.target.closest("button[data-p]");if(!b||b.disabled)return;
+  e.preventDefault();const p=+b.dataset.p;b.dataset.a==="slap"?humanSlap(p):humanPlay(p);});
+window.addEventListener("keydown",e=>{
+  if(e.target&&e.target.tagName==="INPUT")return;
+  if(!S||$("#game").classList.contains("hidden"))return;
+  if(e.code==="Space")e.preventDefault();
+  if(S.over||e.repeat)return;
+  if(S.party){
+    for(let p=0;p<4;p++){const k=PARTY_KEYS[p];
+      if(e.code==="Key"+k.slap){humanSlap(p);return;}
+      if(e.code==="Key"+k.play){humanPlay(p);return;}}
+  }else if(e.code==="Space")humanSlap(0);
+  else if(e.code==="Enter"||e.code==="KeyD"){e.preventDefault();humanPlay(0);}
+});
+window.__hotdog={get S(){return S;},cfg,setMode,humanSlap,humanPlay,newGame,buildDeck}; // for automated tests
+})();
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
